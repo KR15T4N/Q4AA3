@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Order Summary</title>
+</head>
+<body>
+
+<h2>Order Summary</h2>
+<div id="summary"></div>
+
+<script>
+function getCookie(name) {
+  let cookies = document.cookie.split("; ");
+  for (let c of cookies) {
+    let parts = c.split("=");
+    if (parts[0] === name) return parts[1];
+  }
+  return "";
+}
+
+let name = getCookie("customerName");
+let product = localStorage.getItem("product");
+let quantity = localStorage.getItem("quantity");
+let pickup = localStorage.getItem("pickup");
+let address = localStorage.getItem("address");
+
+// PRICING
+let price = 0;
+if (product === "250ML") price = 100;
+if (product === "350ML") price = 150;
+
+let total = price * quantity;
+
+//${} just lets you put a variable in a string, yes maam!
+document.getElementById("summary").innerHTML = `
+  Name: ${name} <br>
+  Product: ${product} <br>
+  Quantity: ${quantity} <br>
+  Total: ₱${total} <br>
+  Pickup: ${pickup} <br>
+  Address: ${pickup === "Delivery" ? address : "N/A"} <br>
+  <br><strong>Thank you for your order!</strong>
+`;
+</script>
+
+</body>
+</html>

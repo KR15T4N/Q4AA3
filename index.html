@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pre-Order Form</title>
+  <style>
+    body {
+      font-family: Arial;
+      background-color: #f4f4f4;
+    }
+
+    .container {
+      width: 500px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 50px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    input, select {
+      width: 95%;
+      padding: 8px;
+      margin: 8px 0;
+    }
+
+    #terms {
+      width: auto;
+    }
+
+    button {
+      padding: 10px;
+      width: 100%;
+      margin-top: 5px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    .error {
+      color: red;
+      margin-bottom: 10px;
+      min-height: 18px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Science Project Pre-Order</h2>
+
+  <p>Our STEM product is an eco-friendly drink available in different sizes. 
+  It helps reduce plastic waste and promotes sustainability. 
+  Choose your preferred variant and preorder now!</p>
+
+  <div id="errorMsg" class="error"></div>
+
+  <form onsubmit="return handleOrder()">
+    
+    <label>Name:</label>
+    <input type="text" id="name">
+
+    <label>Product:</label>
+    <select id="variant">
+      <option value="">Select</option>
+      <option value="250ML" data-price="100">100 x 150 meters (PHP 1000)</option>
+      <option value="350ML" data-price="150">200 x 250 meters (PHP 1500)</option>
+    </select>
+
+    <label>Quantity:</label>
+    <input type="number" id="quantity">
+
+    <label>Pickup Method:</label>
+    <select id="pickup">
+      <option value="">Select</option>
+      <option value="Delivery">Delivery</option>
+      <option value="Meetup">Meetup</option>
+    </select>
+
+    <label>Address (for delivery only):</label>
+    <input type="text" id="address">
+
+    <label>
+      <input type="checkbox" id="terms"> I accept terms
+    </label>
+
+    <button type="button" onclick="loadPreviousOrder()">Load Previous Order</button>
+    <button type="submit">Submit</button>
+  </form>
+</div>
+
+<script>
+// COOKIE FUNCTIONS
+function setCookie(name, value, maxAge) {
+  document.cookie = name + "=" + value + "; max-age=" + maxAge + "; path=/";
+}
+
+function getCookie(name) {
+  let cookies = document.cookie.split("; ");
+  for (let c of cookies) {
+    let parts = c.split("=");
+    if (parts[0] === name) return parts[1];
+  }
+  return "";
+}
+
+// MAIN SUBMIT
+function handleOrder() {
+  let errorMsg = document.getElementById("errorMsg");
+
+  let name = document.getElementById("name").value;
+  let product = document.getElementById("variant").value;
+  let quantity = document.getElementById("quantity").value;
+  let pickup = document.getElementById("pickup").value;
+  let address = document.getElementById("address").value;
+  let terms = document.getElementById("terms").checked;
+
+  let errors = "";
+
+if (!name) errors += "Name is required<br>";
+if (!product) errors += "Product is required<br>";
+if (!quantity || quantity <= 0) errors += "Quantity must be greater than 0<br>";
+if (!pickup) errors += "Pickup method is required<br>";
+if (!terms) errors += "You must accept the terms<br>";
+
+if (pickup === "Delivery" && !address) {
+  errors += "Address is required for delivery<br>";
+}
+
+if (errors !== "") {
+  document.getElementById("errorMsg").innerHTML = errors;
+  return false;
+}
+
+  // STORE
+  setCookie("customerName", name, 3600);
+
+  localStorage.setItem("product", product);
+  localStorage.setItem("quantity", quantity);
+  localStorage.setItem("pickup", pickup);
+  localStorage.setItem("address", address);
+
+  window.location.href = "summary.html";
+  return false;
+}
+
+// LOAD PREVIOUS
+function loadPreviousOrder() {
+  let name = getCookie("customerName");
+  let product = localStorage.getItem("product");
+  let quantity = localStorage.getItem("quantity");
+  let pickup = localStorage.getItem("pickup");
+  let address = localStorage.getItem("address");
+
+  if (!name && !product) {
+    document.getElementById("errorMsg").innerHTML = "No previous order data";
+    return;
+  }
+
+  document.getElementById("name").value = name;
+  document.getElementById("variant").value = product;
+  document.getElementById("quantity").value = quantity;
+  document.getElementById("pickup").value = pickup;
+  document.getElementById("address").value = address;
+}
+</script>
+
+</body>
+</html>
